@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef4ff;color:#1d2a44;font-family:system-ui,sans-serif;text-align:center}
+main{width:min(90%,360px);background:#fff;padding:28px;border-radius:20px}
+section{display:none}section.on{display:block}
+button,input,select{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #c5d2ee}
+button{background:#3159c9;color:#fff;border:0;cursor:pointer}
+button.alt{background:#e8edf8;color:#1d2a44}
+small{color:#5a6785}
+</style>
+</head>
+<body>
+<main>
+<section class="on"><h2>Hey 👋</h2><p>A little something, made by Vaishnav.</p><button onclick="go(1)">Open</button></section>
+<section><h2>Would you like to go on a date with me?</h2><button onclick="go(2)">Yes</button><button class="alt" onclick="go(4)">No</button><small>Either answer is completely okay.</small></section>
+<section>
+<h2>Great! Where and when?</h2>
+<select id="mode" onchange="place.hidden=this.value==='Vaishnav decides'">
+<option value="fav">My favourite spot</option><option>Vaishnav decides</option><option value="idea">I have a suggestion</option></select>
+<input id="place" placeholder="Name the place" maxlength="100">
+<input id="date" type="date" aria-label="Date"><input id="time" type="time" aria-label="Time">
+<input id="email" type="email" placeholder="Your Gmail">
+<small>Used only for the calendar invite and a reminder that morning.</small>
+<button id="send" onclick="save()">Save our date</button><p id="msg"></p>
+</section>
+<section><h2>It’s a date! 🎉</h2><p>Check your email for the calendar invite.</p></section>
+<section><h2>No worries at all 🙂</h2><p>Thanks for being honest. Nothing changes between us.</p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function go(n){document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i===n))}
+function save(){
+  const m=$('mode').value, place=m==='Vaishnav decides'?m:$('place').value.trim();
+  const d={place:place,date:$('date').value,time:$('time').value,email:$('email').value.trim()};
+  if(!d.place||!d.date||!d.time||!d.email){$('msg').textContent='Please fill in every field.';return}
+  $('send').disabled=true;$('msg').textContent='Saving…';
+  google.script.run.withSuccessHandler(()=>go(3))
+    .withFailureHandler(e=>{$('send').disabled=false;$('msg').textContent=e.message}).book(d);
+}
+</script>
+</body>
+</html>
